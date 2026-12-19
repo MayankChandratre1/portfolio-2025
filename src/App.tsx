@@ -1,53 +1,48 @@
-import { useEffect, useState } from "react";
-
-import Hero from "./sections/Hero";
-import About from "./sections/About";
-import Skills from "./sections/Skills";
-import Experience from "./sections/Experience";
-import Contacts from "./sections/Contacts";
-import Projects from "./sections/Projects";
-import HeroBg from "./components/backgrounds/HeroBg";
-import Navigation from "./sections/Navigation";
+import { MotionConfig } from "motion/react";
+import { profile } from "@/data/content";
+import { useTheme } from "@/hooks/useTheme";
+import Navigation from "@/sections/Navigation";
+import Hero from "@/sections/Hero";
+import About from "@/sections/About";
+import Experience from "@/sections/Experience";
+import Projects from "@/sections/Projects";
+import Skills from "@/sections/Skills";
+import Contact from "@/sections/Contact";
 
 function App() {
-  const [theme, setTheme] = useState<"light" | "dark">("dark");
-
-  useEffect(() => {
-    // Set dark theme as default on initial load
-    document.documentElement.classList.add("dark");
-  }, []);
-
-  const toggleTheme = () => {
-    const newTheme = theme === "light" ? "dark" : "light";
-    setTheme(newTheme);
-
-    if (newTheme === "dark") {
-      document.documentElement.classList.add("dark");
-      document.documentElement.classList.remove("light");
-    } else {
-      document.documentElement.classList.add("light");
-      document.documentElement.classList.remove("dark");
-    }
-  };
+  const { theme, toggle } = useTheme();
 
   return (
-    <div className="min-h-screen transition-colors duration-300">
-      <HeroBg />
-      <Navigation toggleTheme={toggleTheme} theme={theme} />
-      <main className="container mx-auto px-0 pt-24 pb-12 space-y-0">
-        <Hero />
-        <About />
-        <Skills />
-        <Experience />
-        <Projects />
-        <Contacts />
-      </main>
-      <footer className="border-t">
-        <div className="container mx-auto px-4 py-6 text-center text-muted-foreground">
-          © {new Date().getFullYear()} Mayank Chandratre. All rights reserved.
-        </div>
-      </footer>
-    </div>
+    // reducedMotion="user" turns off transforms for visitors who ask for less motion.
+    <MotionConfig reducedMotion="user">
+      <div className="min-h-screen bg-background text-foreground transition-colors duration-300">
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded focus:bg-foreground focus:px-3 focus:py-2 focus:text-sm focus:text-background"
+        >
+          Skip to content
+        </a>
+        <Navigation theme={theme} onToggleTheme={toggle} />
+        <main id="main">
+          <Hero />
+          <About />
+          <Experience />
+          <Projects />
+          <Skills />
+          <Contact />
+        </main>
+        <footer className="border-t">
+          <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 px-6 py-6 text-sm text-muted-foreground">
+            <span>
+              © {new Date().getFullYear()} {profile.name}
+            </span>
+            <a href="#top" className="link text-muted-foreground">
+              Back to top
+            </a>
+          </div>
+        </footer>
+      </div>
+    </MotionConfig>
   );
 }
 

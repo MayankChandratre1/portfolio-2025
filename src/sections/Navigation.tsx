@@ -1,234 +1,147 @@
-"use client";
+import { useEffect, useState } from "react";
+import { motion, useScroll, useSpring } from "motion/react";
+import { ArrowUpRight, Menu, Moon, Sun, X } from "lucide-react";
+import { profile } from "@/data/content";
+import type { Theme } from "@/hooks/useTheme";
 
-import { useState, useEffect } from "react";
-import { Button } from "@/components/ui/button";
-import { Moon, Sun, FileText, Menu, X } from "lucide-react";
-import { motion, AnimatePresence } from "motion/react";
-
-const navItems = [
-  { name: "About", href: "#about" },
-  { name: "Skills", href: "#skills" },
-  { name: "Work", href: "#experience" },
-  { name: "Projects", href: "#projects" },
-  { name: "Contact", href: "#contact" },
+const items = [
+  { id: "about", label: "About" },
+  { id: "experience", label: "Experience" },
+  { id: "projects", label: "Projects" },
+  { id: "skills", label: "Skills" },
+  { id: "contact", label: "Contact" },
 ];
 
-export default function Navigation({ toggleTheme, theme }: any) {
-  const [isOpen, setIsOpen] = useState(false);
-  const [activeSection, setActiveSection] = useState("");
-  const [scrolled, setScrolled] = useState(false);
+type Props = { theme: Theme; onToggleTheme: () => void };
 
+export default function Navigation({ theme, onToggleTheme }: Props) {
+  const [active, setActive] = useState("");
+  const [open, setOpen] = useState(false);
+
+  const { scrollYProgress } = useScroll();
+  const progress = useSpring(scrollYProgress, { stiffness: 140, damping: 28 });
+
+  // Highlight the section currently crossing the middle of the viewport.
   useEffect(() => {
-    const handleScroll = () => {
-      const sections = document.querySelectorAll("section[id]");
-      const scrollPosition = window.scrollY;
-
-      // Handle navigation background
-      setScrolled(scrollPosition > 50);
-
-      sections.forEach((section: any) => {
-        const sectionTop = section.offsetTop - 100;
-        const sectionHeight = section.offsetHeight;
-        const sectionId = section.getAttribute("id");
-
-        if (
-          scrollPosition >= sectionTop &&
-          scrollPosition < sectionTop + sectionHeight
-        ) {
-          setActiveSection(sectionId);
-        }
-      });
-    };
-
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) setActive(entry.target.id);
+        });
+      },
+      { rootMargin: "-45% 0px -50% 0px" }
+    );
+    items.forEach(({ id }) => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+    return () => observer.disconnect();
   }, []);
 
   return (
-    <motion.nav
-      className={`fixed w-full z-50 transition-all duration-300 ${
-        scrolled
-          ? "bg-background/90 backdrop-blur-md border-b border-border/50 shadow-lg"
-          : "bg-background/50 backdrop-blur-sm"
-      }`}
-      initial={{ y: -100 }}
-      animate={{ y: 0 }}
-      transition={{ duration: 0.5 }}
-    >
-      <div className="container mx-auto px-4 py-4 flex justify-between items-center">
-        {/* Logo */}
-        <motion.div
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: 0.2 }}
+    <header className="fixed inset-x-0 top-0 z-50 border-b bg-background/80 backdrop-blur-md">
+      <nav
+        aria-label="Primary"
+        className="mx-auto flex h-14 max-w-5xl items-center justify-between px-6"
+      >
+        <a
+          href="#top"
+          className="font-mono text-sm font-medium tracking-tight"
+          aria-label={`${profile.name}, back to top`}
         >
-          <h1 className="text-2xl font-bold bg-gradient-to-r from-primary to-primary/80 bg-clip-text text-transparent">
-            Mayank
-          </h1>
-        </motion.div>
+          {profile.initials.toLowerCase()}
+          <span className="text-muted-foreground">.</span>
+        </a>
 
-        {/* Desktop Navigation */}
-        <div className="hidden md:flex items-center gap-6">
-          <div className="flex items-center gap-1">
-            {navItems.map((item, index) => (
-              <motion.a
-                key={item.name}
-                href={item.href}
-                initial={{ opacity: 0, y: -10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.3 + index * 0.1 }}
-                className={`relative px-3 py-2 text-sm font-medium transition-colors duration-200 rounded-lg hover:bg-primary/10 ${
-                  activeSection === item.href.slice(1)
-                    ? "text-primary"
-                    : "text-muted-foreground hover:text-primary"
+        <ul className="hidden items-center gap-7 md:flex">
+          {items.map((item) => (
+            <li key={item.id}>
+              <a
+                href={`#${item.id}`}
+                aria-current={active === item.id ? "true" : undefined}
+                className={`text-sm transition-colors hover:text-foreground ${
+                  active === item.id
+                    ? "text-foreground"
+                    : "text-muted-foreground"
                 }`}
               >
-                {item.name}
-                {activeSection === item.href.slice(1) && (
-                  <motion.div
-                    layoutId="activeSection"
-                    className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary rounded-full"
-                    transition={{ type: "spring", stiffness: 300, damping: 30 }}
-                  />
-                )}
-              </motion.a>
-            ))}
-          </div>
-
-          {/* Theme Toggle */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: 0.8 }}
-          >
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={toggleTheme}
-              className="hover:bg-primary/10 transition-colors duration-200"
-            >
-              {theme === "light" ? (
-                <Moon className="h-5 w-5" />
-              ) : (
-                <Sun className="h-5 w-5" />
-              )}
-            </Button>
-          </motion.div>
-
-          {/* Resume Button */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: 0.9 }}
-          >
-            <Button
-              asChild
-              className="bg-primary hover:bg-primary/90 transition-colors duration-200"
-            >
-              <a
-                href="https://drive.google.com/file/d/1qKVt_p07nGvnw3FK4MU9cEVZ3uD6gAxq/view?usp=sharing"
-                target="_blank"
-                className="flex items-center gap-2"
-                rel="noreferrer"
-              >
-                <FileText className="h-4 w-4" />
-                <span className="hidden lg:inline">Resume</span>
+                {item.label}
               </a>
-            </Button>
-          </motion.div>
-        </div>
+            </li>
+          ))}
+        </ul>
 
-        {/* Mobile Controls */}
-        <div className="md:hidden flex items-center gap-2">
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={toggleTheme}
-            className="hover:bg-primary/10 transition-colors duration-200"
+        <div className="flex items-center gap-1">
+          <a
+            href={profile.resume}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mr-1 hidden items-center gap-1 rounded-full border px-3 py-1.5 text-sm transition-colors hover:bg-foreground hover:text-background sm:inline-flex"
           >
-            {theme === "light" ? (
-              <Moon className="h-5 w-5" />
+            Resume
+            <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
+          </a>
+          <button
+            type="button"
+            onClick={onToggleTheme}
+            aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
+            className="grid h-9 w-9 place-items-center rounded-full text-muted-foreground transition-colors hover:text-foreground"
+          >
+            {theme === "dark" ? (
+              <Sun className="h-4 w-4" aria-hidden />
             ) : (
-              <Sun className="h-5 w-5" />
+              <Moon className="h-4 w-4" aria-hidden />
             )}
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => setIsOpen(!isOpen)}
-            className="hover:bg-primary/10 transition-colors duration-200"
+          </button>
+          <button
+            type="button"
+            onClick={() => setOpen((v) => !v)}
+            aria-label={open ? "Close menu" : "Open menu"}
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+            className="grid h-9 w-9 place-items-center rounded-full text-muted-foreground transition-colors hover:text-foreground md:hidden"
           >
-            {isOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </Button>
+            {open ? (
+              <X className="h-4 w-4" aria-hidden />
+            ) : (
+              <Menu className="h-4 w-4" aria-hidden />
+            )}
+          </button>
         </div>
-      </div>
+      </nav>
 
-      {/* Mobile Menu */}
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div
-            className="md:hidden bg-background/95 backdrop-blur-md border-t border-border/50"
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.3 }}
-          >
-            <div className="container mx-auto px-4 py-6 space-y-4">
-              {navItems.map((item, index) => (
-                <motion.a
-                  key={item.name}
-                  href={item.href}
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: index * 0.1 }}
-                  className={`block px-3 py-2 text-sm font-medium transition-colors duration-200 rounded-lg hover:bg-primary/10 ${
-                    activeSection === item.href.slice(1)
-                      ? "text-primary bg-primary/10"
-                      : "text-muted-foreground hover:text-primary"
-                  }`}
-                  onClick={(e) => {
-					  e.preventDefault();
-					  const element = document.querySelector(item.href);
-					  if (element) {
-						  console.log(`Navigating to ${element.id}`);
-						  element.scrollIntoView({
-							  behavior: 'smooth', // Smooth scroll animation
-							  block: 'start'      // Align the top of the element to the top of the viewport
-							});
-							// setTimeout(()=>setIsOpen(false), 900) // Close the mobile menu
-					}					
-				}}
-			
-                >
-                  {item.name}
-                </motion.a>
-              ))}
-
-              <motion.div
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: navItems.length * 0.1 }}
-                className="pt-4 border-t border-border/30"
+      {open && (
+        <ul id="mobile-menu" className="border-t px-6 py-3 md:hidden">
+          {items.map((item) => (
+            <li key={item.id}>
+              <a
+                href={`#${item.id}`}
+                onClick={() => setOpen(false)}
+                className="block py-2.5 text-sm text-muted-foreground hover:text-foreground"
               >
-                <Button
-                  asChild
-                  className="w-full bg-primary hover:bg-primary/90 transition-colors duration-200"
-                >
-                  <a
-                    href="https://drive.google.com/file/d/1qKVt_p07nGvnw3FK4MU9cEVZ3uD6gAxq/view?usp=sharing"
-                    target="_blank"
-                    className="flex items-center justify-center gap-2"
-                    rel="noreferrer"
-                  >
-                    <FileText className="h-4 w-4" />
-                    Download Resume
-                  </a>
-                </Button>
-              </motion.div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </motion.nav>
+                {item.label}
+              </a>
+            </li>
+          ))}
+          <li>
+            <a
+              href={profile.resume}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-1 py-2.5 text-sm"
+            >
+              Resume <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
+            </a>
+          </li>
+        </ul>
+      )}
+
+      {/* Reading progress */}
+      <motion.div
+        aria-hidden
+        className="absolute inset-x-0 -bottom-px h-px origin-left bg-foreground"
+        style={{ scaleX: progress }}
+      />
+    </header>
   );
 }

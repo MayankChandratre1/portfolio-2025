@@ -1,210 +1,148 @@
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
-import { Card } from '@/components/ui/card'
-import { Github, ExternalLink } from 'lucide-react'
-import { motion } from "motion/react"
+import { ArrowUpRight, Github } from "lucide-react";
+import { Reveal } from "@/components/Reveal";
+import { Section } from "@/components/Section";
+import { featuredProject, profile, projects } from "@/data/content";
 
-const projects = [
-  {
-    title: "Typora",
-    description: "Full Stack Blog app inspired by Medium.",
-    tech: [
-      "Nextjs",
-      "PostgreSQL",
-      "Cloudinary",
-      "Typescript"
-    ],
-    link: "https://github.com/MayankChandratre1/typora",
-    live: "https://typora-nine.vercel.app/landingpage",
-    image: "https://res.cloudinary.com/dvsl1aslo/image/upload/v1734625982/ddra3uaqdmii619eupee.png",
-  },
-  {
-    title: "NoConvo - AI Chat App",
-    description: "A chat app made with firebase featuring an AI partner for you.",
-    tech: ["Next.js", "TypeScript", "Firebase", "TailwindCSS", "Gemini"],
-    link: "https://github.com/MayankChandratre1/chat-app-firebase",
-    live: "https://chatapp-4db2b.web.app/",
-    image: "https://res.cloudinary.com/dvsl1aslo/image/upload/v1734626355/xgcvav4jdsqhojsmirwn.png",
-  },
-  {
-    title: "X Bot - AI Bot",
-    description: "A bot which posts Ai generated tweets every 2 hours.",
-    tech: ["Nodejs", "Javascript", "X Api", "Gemini", "QStash"],
-    link: "https://github.com/MayankChandratre1/tweeterBot",
-    live: "https://x.com/code_D_dragon",
-    image: "https://res.cloudinary.com/dvsl1aslo/image/upload/v1737462723/ACTION_1_znmubc.png",
-  },
-  {
-    title: "FirmFlow - Payroll Management",
-    description: "A comprehensive payroll management system for businesses. (Creds: admin@firmflow.com | password: Admin@123)",
-    tech: ["Angular", "Typescript", ".NET 9", "C#", "PostgreSQL"],
-    link: "https://github.com/MayankChandratre1/FirmFlowFrontend",
-    live: "https://firm-flow-frontend.vercel.app/",
-    image: "https://res.cloudinary.com/dvsl1aslo/image/upload/v1752843803/ACTION_4_jhrwji.png",
-  },
-];
-
-const Projects = () => {
+export default function Projects() {
   return (
-    <section id="projects" className="scroll-mt-24 py-20 px-4 relative overflow-hidden">
-      {/* Background gradient */}
-      <div className="absolute inset-0 bg-gradient-to-br from-background via-background/50 to-background -z-10" />
-      
-      {/* Animated background elements */}
-      <div className="absolute inset-0 overflow-hidden -z-10">
-        <div className="absolute top-1/4 right-1/3 w-96 h-96 bg-primary/5 rounded-full blur-3xl animate-pulse" />
-        <div className="absolute bottom-1/4 left-1/3 w-64 h-64 bg-primary/10 rounded-full blur-2xl animate-pulse delay-1000" />
+    <Section id="projects" index="03" title="Projects">
+      {/* Featured project */}
+      <Reveal>
+        <article className="group rounded-lg border bg-card p-6 transition-colors hover:border-foreground/40 md:p-10">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <span className="label">Featured · Live</span>
+            <div className="flex items-center gap-5 text-sm">
+              <a
+                href={featuredProject.code}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="link"
+              >
+                <Github className="h-4 w-4" aria-hidden />
+                Code
+              </a>
+              <a
+                href={featuredProject.live}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="link"
+              >
+                Live site
+                <ArrowUpRight className="h-4 w-4" aria-hidden />
+              </a>
+            </div>
+          </div>
+
+          <div className="mt-8 grid gap-10 md:grid-cols-5 md:gap-12">
+            <div className="md:col-span-2">
+              <h3 className="text-3xl font-semibold tracking-tight md:text-4xl">
+                {featuredProject.title}
+              </h3>
+              <p className="mt-2 text-muted-foreground">
+                {featuredProject.tagline}
+              </p>
+              <p className="mt-6 text-pretty leading-relaxed">
+                {featuredProject.description}
+              </p>
+              <div className="mt-6 flex flex-wrap gap-2">
+                {featuredProject.stack.map((tech) => (
+                  <span key={tech} className="tag">
+                    {tech}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            <ol className="md:col-span-3">
+              {featuredProject.points.map((point, i) => (
+                <li
+                  key={point}
+                  className="grid grid-cols-[2.25rem_1fr] border-t py-4 first:border-t-0 first:pt-0 md:first:border-t md:first:pt-4"
+                >
+                  <span className="pt-0.5 font-mono text-xs text-muted-foreground">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <span className="leading-relaxed text-muted-foreground">
+                    {point}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </article>
+      </Reveal>
+
+      {/* Other projects */}
+      <div className="mt-6 grid gap-6 md:grid-cols-3">
+        {projects.map((project, i) => (
+          <Reveal key={project.title} delay={i * 0.08}>
+            <article className="group flex h-full flex-col overflow-hidden rounded-lg border bg-card transition-colors hover:border-foreground/40">
+              <a
+                href={project.live ?? project.code}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="block aspect-[16/10] overflow-hidden border-b bg-muted"
+                tabIndex={-1}
+                aria-hidden
+              >
+                <img
+                  src={project.image}
+                  alt=""
+                  loading="lazy"
+                  className="h-full w-full object-cover object-top grayscale transition duration-500 group-hover:scale-[1.03] group-hover:grayscale-0"
+                />
+              </a>
+              <div className="flex flex-1 flex-col p-5">
+                <h3 className="text-lg font-medium tracking-tight">
+                  <a
+                    href={project.live ?? project.code}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5"
+                  >
+                    {project.title}
+                    <ArrowUpRight
+                      className="h-4 w-4 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-foreground"
+                      aria-hidden
+                    />
+                  </a>
+                </h3>
+                <p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">
+                  {project.description}
+                </p>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {project.stack.map((tech) => (
+                    <span key={tech} className="tag">
+                      {tech}
+                    </span>
+                  ))}
+                </div>
+                <a
+                  href={project.code}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="link mt-5 self-start text-sm"
+                >
+                  <Github className="h-4 w-4" aria-hidden />
+                  Source code
+                </a>
+              </div>
+            </article>
+          </Reveal>
+        ))}
       </div>
 
-      <div className="max-w-6xl mx-auto">
-        {/* Section Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          viewport={{ once: true }}
-          className="text-center mb-16"
+      <Reveal className="mt-10">
+        <a
+          href={profile.links.github}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="link text-sm"
         >
-          <h2 className="text-4xl md:text-6xl font-bold mb-4 bg-gradient-to-r from-primary to-primary/80 bg-clip-text text-transparent">
-            Featured Projects
-          </h2>
-          <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            A showcase of my recent work and creative solutions
-          </p>
-          <motion.div
-            initial={{ scaleX: 0 }}
-            whileInView={{ scaleX: 1 }}
-            transition={{ delay: 0.3, duration: 0.8 }}
-            viewport={{ once: true }}
-            className="w-24 h-1 bg-gradient-to-r from-primary to-primary/60 rounded-full mx-auto mt-4"
-          />
-        </motion.div>
-
-        {/* Projects Grid */}
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {projects.map((project, index) => (
-            <motion.div
-              key={index}
-              initial={{ opacity: 0, y: 40 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: index * 0.1 }}
-              viewport={{ once: true }}
-            >
-              <Card className="group h-full border-2 border-border/50 hover:border-primary/30 transition-all duration-300 overflow-hidden bg-background/50 backdrop-blur-sm">
-                {/* Project Image */}
-                <div className="relative overflow-hidden">
-                  <motion.img
-                    src={project.image}
-                    alt={project.title}
-                    className="w-full h-48 object-cover object-center transition-transform duration-300 group-hover:scale-105"
-                    whileHover={{ scale: 1.05 }}
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-background/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                  
-                  {/* Live indicator */}
-                  {project.live && (
-                    <div className="absolute top-4 right-4 bg-green-500 text-white px-2 py-1 rounded-full text-xs font-medium flex items-center gap-1">
-                      <div className="w-2 h-2 bg-white rounded-full animate-pulse" />
-                      Live
-                    </div>
-                  )}
-                </div>
-
-                {/* Project Content */}
-                <div className="p-6 space-y-4">
-                  <div>
-                    <h3 className="text-xl font-bold mb-2 group-hover:text-primary transition-colors duration-300">
-                      {project.title}
-                    </h3>
-                    <p className="text-muted-foreground leading-relaxed">
-                      {project.description}
-                    </p>
-                  </div>
-
-                  {/* Tech Stack */}
-                  <div className="flex flex-wrap gap-2">
-                    {project.tech.map((tech) => (
-                      <Badge 
-                        key={tech} 
-                        variant="outline" 
-                        className="hover:bg-primary/10 hover:border-primary/30 transition-colors duration-200"
-                      >
-                        {tech}
-                      </Badge>
-                    ))}
-                  </div>
-
-                  {/* Action Buttons */}
-                  <div className="flex gap-2 pt-2">
-                    <Button 
-                      asChild 
-                      variant="outline" 
-                      size="sm"
-                      className="flex-1 hover:bg-primary/10 hover:border-primary/30 transition-colors duration-200"
-                    >
-                      <a
-                        href={project.link}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-center gap-2"
-                      >
-                        <Github className="h-4 w-4" />
-                        Code
-                      </a>
-                    </Button>
-                    
-                    {project.live && (
-                      <Button 
-                        asChild 
-                        size="sm"
-                        className="flex-1 bg-primary hover:bg-primary/90 transition-colors duration-200"
-                      >
-                        <a
-                          href={project.live}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="flex items-center gap-2"
-                        >
-                          <ExternalLink className="h-4 w-4" />
-                          Live Demo
-                        </a>
-                      </Button>
-                    )}
-                  </div>
-                </div>
-              </Card>
-            </motion.div>
-          ))}
-        </div>
-
-        {/* View More Projects */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.4, duration: 0.6 }}
-          viewport={{ once: true }}
-          className="text-center mt-12"
-        >
-          <Button 
-            variant="outline" 
-            size="lg"
-            className="hover:bg-primary/10 hover:border-primary/30 transition-colors duration-200"
-            asChild
-          >
-            <a
-              href="https://github.com/MayankChandratre1"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-2"
-            >
-              <Github className="h-5 w-5" />
-              View All Projects
-            </a>
-          </Button>
-        </motion.div>
-      </div>
-    </section>
-  )
+          More on GitHub
+          <ArrowUpRight className="h-4 w-4" aria-hidden />
+        </a>
+      </Reveal>
+    </Section>
+  );
 }
-
-export default Projects
