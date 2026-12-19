@@ -24,6 +24,26 @@ export default function About() {
             discharge-summary generation and speech-to-text transcription for
             a hospital system.
           </p>
+
+          {/* Personal touch: grayscale until hovered, like the project cards. */}
+          <div className="group flex items-center gap-5 pt-4">
+            <div className="h-24 w-24 shrink-0 overflow-hidden rounded-lg border transition-transform duration-500 group-hover:-rotate-3 group-hover:scale-105">
+              <img
+                src="/gengar.jpg"
+                alt="Illustration of a grinning purple ghost character"
+                loading="lazy"
+                width={96}
+                height={96}
+                className="h-full w-full object-cover grayscale transition duration-500 group-hover:grayscale-0"
+              />
+            </div>
+            <div>
+              <p className="label">Off the clock</p>
+              <p className="mt-2 text-base text-muted-foreground">
+                Anime fan. This one keeps an eye on the site while I'm away.
+              </p>
+            </div>
+          </div>
         </Reveal>
 
         <Reveal delay={0.1} className="md:col-span-2">
